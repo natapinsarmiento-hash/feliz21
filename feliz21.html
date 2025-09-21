@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Feliz 21 de septiembre</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #0d1b2a, #000000 90%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Montserrat', sans-serif;
+      position: relative;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .texto {
+      position: absolute;
+      color: white;
+      font-size: 3em;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 2s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #mensaje1 {
+      font-style: italic;
+    }
+
+    /* Te amo en blanco y más grande */
+    #mensaje2 {
+      color: white;
+      font-weight: bold;
+      font-size: 5em;
+    }
+
+    #introText {
+      position: absolute;
+      color: white;
+      font-size: 2em;
+      text-align: center;
+      z-index: 3;
+    }
+
+    .visible {
+      opacity: 1;
+    }
+
+    .oculto {
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Música de fondo -->
+  <audio id="musica" autoplay loop>
+    <source src="musica.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+  </audio>
+
+  <canvas id="fondo"></canvas>
+
+  <div id="introText">Haz click para empezar</div>
+  <div id="mensaje1" class="texto">Feliz 21 de septiembre</div>
+  <div id="mensaje2" class="texto">Te amo</div>
+
+  <script>
+    const canvas = document.getElementById('fondo');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const introText = document.getElementById('introText');
+
+    // Dibujar la flor grande en el centro
+    function dibujarFlorCentro() {
+      const x = canvas.width / 2;
+      const y = canvas.height / 2;
+      const radio = 60;
+      const petalos = 6;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(x, y);
+
+      for (let j = 0; j < petalos; j++) {
+        ctx.rotate((Math.PI * 2) / petalos);
+        ctx.beginPath();
+        ctx.ellipse(0, -radio, radio / 2, radio, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 223, 0, 0.8)";
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // Mostrar flor inicial
+    dibujarFlorCentro();
+
+    // Espera click para iniciar la animación original
+    function iniciarAnimacion() {
+      introText.style.display = 'none';
+      startOriginalAnimation();
+    }
+
+    introText.addEventListener('click', iniciarAnimacion);
+
+    // === EL RESTO DEL CODIGO ORIGINAL ===
+    function startOriginalAnimation() {
+      // Partículas: flores y estrellas
+      let particulas = [];
+      function crearParticula() {
+        const tipo = Math.random();
+        const esFlor = tipo > 0.3;
+        particulas.push({
+          x: Math.random() * canvas.width,
+          y: canvas.height + 20,
+          radio: esFlor ? 6 + Math.random() * 6 : 1 + Math.random() * 2,
+          velocidad: 1 + Math.random() * 2,
+          esFlor: esFlor,
+          angulo: Math.random() * Math.PI * 2,
+          petalos: esFlor ? 6 : 0,
+          alpha: esFlor ? 0.8 : Math.random() // estrellas con parpadeo
+        });
+      }
+
+      function dibujar() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        particulas.forEach((p, i) => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+
+          if (p.esFlor) {
+            for (let j = 0; j < p.petalos; j++) {
+              ctx.rotate((Math.PI * 2) / p.petalos);
+              ctx.beginPath();
+              ctx.ellipse(0, -p.radio, p.radio / 2, p.radio, 0, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(255, 223, 0, 0.8)";
+              ctx.fill();
+            }
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.radio, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${0.5 + 0.5 * Math.sin(Date.now()/300 + p.x)})`;
+            ctx.fill();
+          }
+
+          ctx.restore();
+          p.y -= p.velocidad;
+          if (p.y < -20) particulas.splice(i, 1);
+        });
+      }
+
+      function animar() {
+        requestAnimationFrame(animar);
+        if (Math.random() < 0.7) crearParticula(); // más partículas
+        dibujar();
+      }
+
+      animar();
+
+      // Texto con fade in y fade out
+      const mensaje1 = document.getElementById('mensaje1');
+      const mensaje2 = document.getElementById('mensaje2');
+
+      setTimeout(() => {
+        mensaje1.classList.add('visible');
+      }, 1000);
+
+      setTimeout(() => {
+        mensaje1.classList.remove('visible');
+      }, 5000);
+
+      setTimeout(() => {
+        mensaje2.classList.add('visible');
+      }, 7000);
+
+      // Música autoplay (click para desbloquear en móviles/navegadores)
+      const musica = document.getElementById('musica');
+      document.body.addEventListener("click", () => {
+        musica.play().catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
